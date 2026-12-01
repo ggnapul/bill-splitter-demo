@@ -1,9 +1,21 @@
 @import "tailwindcss";
 
-/* Light theme only (no dark mode on purpose). */
+/* Make Tailwind's "dark:" classes follow <html data-theme="dark">
+   instead of the computer's setting, so the toggle button controls it. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Light colors (the default). */
 :root {
   --background: #f6f4ef;
   --foreground: #1c1b19;
+  color-scheme: light;
+}
+
+/* Dark colors. */
+[data-theme="dark"] {
+  --background: #141413;
+  --foreground: #ecebe7;
+  color-scheme: dark;
 }
 
 @theme inline {

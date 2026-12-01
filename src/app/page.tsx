@@ -50,13 +50,13 @@ export default function Home() {
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
         Bill Splitter
       </h1>
-      <p className="mt-2 text-stone-600">
+      <p className="mt-2 text-stone-600 dark:text-stone-400">
         Enter the bill, pick a tip, and see what each person owes.
       </p>
 
       <div className="mt-8 grid gap-6 md:grid-cols-[1fr_340px]">
         {/* Left side: the inputs */}
-        <section className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+        <section className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900">
           <MoneyField
             id="bill"
             label="Bill amount"
@@ -90,8 +90,8 @@ export default function Home() {
                     aria-pressed={selected}
                     className={`h-11 rounded-lg border text-sm font-medium transition-colors ${
                       selected
-                        ? "border-emerald-700 bg-emerald-700 text-white"
-                        : "border-stone-300 bg-white hover:border-stone-400 hover:bg-stone-50"
+                        ? "border-emerald-700 bg-emerald-700 text-white dark:border-emerald-600 dark:bg-emerald-600"
+                        : "border-stone-300 bg-white hover:border-stone-400 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:hover:border-stone-600 dark:hover:bg-stone-800"
                     }`}
                   >
                     {option}%
@@ -107,11 +107,13 @@ export default function Home() {
                   aria-label="Custom tip percent"
                   value={customTip}
                   onChange={(e) => setCustomTip(e.target.value)}
-                  className={`h-11 w-full rounded-lg border pl-3 pr-7 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 ${
-                    customTip !== "" ? "border-emerald-700" : "border-stone-300"
+                  className={`h-11 w-full rounded-lg border bg-white pl-3 pr-7 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 dark:bg-stone-950 ${
+                    customTip !== ""
+                      ? "border-emerald-700 dark:border-emerald-600"
+                      : "border-stone-300 dark:border-stone-700"
                   }`}
                 />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-stone-500">
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-stone-500 dark:text-stone-400">
                   %
                 </span>
               </div>
@@ -127,7 +129,7 @@ export default function Home() {
                 onClick={() => setPeople(Math.max(1, people - 1))}
                 disabled={people <= 1}
                 aria-label="One fewer person"
-                className="h-11 w-11 rounded-lg border border-stone-300 text-xl hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="h-11 w-11 rounded-lg border border-stone-300 text-xl hover:bg-stone-50 dark:border-stone-700 dark:hover:bg-stone-800disabled:cursor-not-allowed disabled:opacity-40"
               >
                 −
               </button>
@@ -142,7 +144,7 @@ export default function Home() {
                 onClick={() => setPeople(Math.min(50, people + 1))}
                 disabled={people >= 50}
                 aria-label="One more person"
-                className="h-11 w-11 rounded-lg border border-stone-300 text-xl hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="h-11 w-11 rounded-lg border border-stone-300 text-xl hover:bg-stone-50 dark:border-stone-700 dark:hover:bg-stone-800disabled:cursor-not-allowed disabled:opacity-40"
               >
                 +
               </button>
@@ -151,7 +153,7 @@ export default function Home() {
         </section>
 
         {/* Right side: the results */}
-        <section className="flex flex-col rounded-2xl bg-emerald-900 p-6 text-white shadow-sm">
+        <section className="flex flex-col rounded-2xl bg-emerald-900 p-6 text-white shadow-sm dark:bg-emerald-950 dark:ring-1 dark:ring-emerald-800">
           <p className="text-sm text-emerald-200">Each person pays</p>
           <p
             className="mt-1 text-5xl font-semibold tracking-tight tabular-nums"
@@ -195,10 +197,10 @@ function MoneyField(props: {
     <div>
       <label htmlFor={props.id} className="flex justify-between text-sm">
         <span className="font-medium">{props.label}</span>
-        <span className="text-stone-500">{props.hint}</span>
+        <span className="text-stone-500 dark:text-stone-400">{props.hint}</span>
       </label>
       <div className="relative mt-2">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400">
           $
         </span>
         <input
@@ -210,7 +212,7 @@ function MoneyField(props: {
           placeholder="0.00"
           value={props.value}
           onChange={(e) => props.onChange(e.target.value)}
-          className="h-12 w-full rounded-lg border border-stone-300 pl-7 pr-3 text-lg tabular-nums outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
+          className="h-12 w-full rounded-lg border border-stone-300 bg-white pl-7 pr-3 text-lg tabular-nums outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 dark:border-stone-700 dark:bg-stone-950"
         />
       </div>
     </div>
