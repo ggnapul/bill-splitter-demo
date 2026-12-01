@@ -1,69 +1,228 @@
-import Image from "next/image";
+"use client";
+
+// "use client" lets this page use React state (useState),
+// so the numbers update as soon as you type.
+
+import { useState } from "react";
+
+// Tip choices shown as buttons.
+const TIP_OPTIONS = [15, 18, 20, 25];
+
+// Turn a number into dollars, like 12.5 -> "$12.50".
+function formatMoney(amount: number) {
+  return amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
+
+// Read a number from a text box. Empty or bad input counts as 0.
+function toNumber(text: string) {
+  const value = parseFloat(text);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
 
 export default function Home() {
+  // Everything the user types is kept in state.
+  const [bill, setBill] = useState("");
+  const [tax, setTax] = useState("");
+  const [tipPercent, setTipPercent] = useState(18);
+  const [customTip, setCustomTip] = useState("");
+  const [people, setPeople] = useState(2);
+
+  // If a custom tip is typed, use it. Otherwise use the selected button.
+  const tipRate = customTip !== "" ? toNumber(customTip) : tipPercent;
+
+  // The math. Tip is figured on the bill before tax.
+  const billAmount = toNumber(bill);
+  const taxAmount = toNumber(tax);
+  const tipAmount = billAmount * (tipRate / 100);
+  const total = billAmount + taxAmount + tipAmount;
+  const perPerson = total / people;
+
+  function reset() {
+    setBill("");
+    setTax("");
+    setTipPercent(18);
+    setCustomTip("");
+    setPeople(2);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:py-16">
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        Bill Splitter
+      </h1>
+      <p className="mt-2 text-stone-600">
+        Enter the bill, pick a tip, and see what each person owes.
+      </p>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-[1fr_340px]">
+        {/* Left side: the inputs */}
+        <section className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+          <MoneyField
+            id="bill"
+            label="Bill amount"
+            hint="Before tax and tip"
+            value={bill}
+            onChange={setBill}
+          />
+
+          <MoneyField
+            id="tax"
+            label="Tax"
+            hint="Optional"
+            value={tax}
+            onChange={setTax}
+          />
+
+          {/* Tip buttons plus a custom box */}
+          <div>
+            <span className="block text-sm font-medium">Tip</span>
+            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-5">
+              {TIP_OPTIONS.map((option) => {
+                const selected = customTip === "" && tipPercent === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => {
+                      setTipPercent(option);
+                      setCustomTip("");
+                    }}
+                    aria-pressed={selected}
+                    className={`h-11 rounded-lg border text-sm font-medium transition-colors ${
+                      selected
+                        ? "border-emerald-700 bg-emerald-700 text-white"
+                        : "border-stone-300 bg-white hover:border-stone-400 hover:bg-stone-50"
+                    }`}
+                  >
+                    {option}%
+                  </button>
+                );
+              })}
+              <div className="relative">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  placeholder="Other"
+                  aria-label="Custom tip percent"
+                  value={customTip}
+                  onChange={(e) => setCustomTip(e.target.value)}
+                  className={`h-11 w-full rounded-lg border pl-3 pr-7 text-sm outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 ${
+                    customTip !== "" ? "border-emerald-700" : "border-stone-300"
+                  }`}
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-stone-500">
+                  %
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* People counter with minus and plus buttons */}
+          <div>
+            <span className="block text-sm font-medium">Number of people</span>
+            <div className="mt-2 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setPeople(Math.max(1, people - 1))}
+                disabled={people <= 1}
+                aria-label="One fewer person"
+                className="h-11 w-11 rounded-lg border border-stone-300 text-xl hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                −
+              </button>
+              <span
+                className="w-12 text-center text-2xl font-semibold tabular-nums"
+                aria-live="polite"
+              >
+                {people}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPeople(Math.min(50, people + 1))}
+                disabled={people >= 50}
+                aria-label="One more person"
+                className="h-11 w-11 rounded-lg border border-stone-300 text-xl hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Right side: the results */}
+        <section className="flex flex-col rounded-2xl bg-emerald-900 p-6 text-white shadow-sm">
+          <p className="text-sm text-emerald-200">Each person pays</p>
+          <p
+            className="mt-1 text-5xl font-semibold tracking-tight tabular-nums"
+            aria-live="polite"
+          >
+            {formatMoney(perPerson)}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+          <dl className="mt-8 space-y-3 border-t border-emerald-700 pt-6 text-sm">
+            <Row label="Bill" value={formatMoney(billAmount)} />
+            <Row label="Tax" value={formatMoney(taxAmount)} />
+            <Row label={`Tip (${tipRate}%)`} value={formatMoney(tipAmount)} />
+            <div className="flex justify-between border-t border-emerald-700 pt-3 text-base font-semibold">
+              <dt>Total</dt>
+              <dd className="tabular-nums">{formatMoney(total)}</dd>
+            </div>
+          </dl>
+
+          <button
+            type="button"
+            onClick={reset}
+            className="mt-8 h-11 rounded-lg bg-white/10 text-sm font-medium hover:bg-white/20 md:mt-auto"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            Reset
+          </button>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+// A text box for a dollar amount, with a "$" in front.
+function MoneyField(props: {
+  id: string;
+  label: string;
+  hint: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={props.id} className="flex justify-between text-sm">
+        <span className="font-medium">{props.label}</span>
+        <span className="text-stone-500">{props.hint}</span>
+      </label>
+      <div className="relative mt-2">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-500">
+          $
+        </span>
+        <input
+          id={props.id}
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step="0.01"
+          placeholder="0.00"
+          value={props.value}
+          onChange={(e) => props.onChange(e.target.value)}
+          className="h-12 w-full rounded-lg border border-stone-300 pl-7 pr-3 text-lg tabular-nums outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
+        />
+      </div>
+    </div>
+  );
+}
+
+// One line in the results list, like "Tax ..... $4.00".
+function Row(props: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between text-emerald-100">
+      <dt>{props.label}</dt>
+      <dd className="tabular-nums">{props.value}</dd>
     </div>
   );
 }
