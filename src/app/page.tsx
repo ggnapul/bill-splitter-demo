@@ -3,21 +3,13 @@
 // "use client" lets this page use React state (useState),
 // so the numbers update as soon as you type.
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { saveSplit, type SaveResult } from "@/app/actions";
+import { calculateSplit, formatMoney, toNumber } from "@/lib/split";
 
 // Tip choices shown as buttons.
 const TIP_OPTIONS = [15, 18, 20, 25];
-
-// Turn a number into dollars, like 12.5 -> "$12.50".
-function formatMoney(amount: number) {
-  return amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
-}
-
-// Read a number from a text box. Empty or bad input counts as 0.
-function toNumber(text: string) {
-  const value = parseFloat(text);
-  return Number.isFinite(value) && value > 0 ? value : 0;
-}
 
 export default function Home() {
   // Everything the user types is kept in state.
@@ -30,12 +22,30 @@ export default function Home() {
   // If a custom tip is typed, use it. Otherwise use the selected button.
   const tipRate = customTip !== "" ? toNumber(customTip) : tipPercent;
 
-  // The math. Tip is figured on the bill before tax.
+  // The math (see src/lib/split.ts).
   const billAmount = toNumber(bill);
   const taxAmount = toNumber(tax);
-  const tipAmount = billAmount * (tipRate / 100);
-  const total = billAmount + taxAmount + tipAmount;
-  const perPerson = total / people;
+  const { tipAmount, total, perPerson } = calculateSplit(
+    billAmount,
+    taxAmount,
+    tipRate,
+    people
+  );
+
+  // Saving. "values" describes the current split, so a "Saved" message
+  // only shows while the numbers still match what was saved.
+  const values = { bill: billAmount, tax: taxAmount, tipPercent: tipRate, people };
+  const valuesKey = JSON.stringify(values);
+  const [saved, setSaved] = useState<{ key: string; result: SaveResult } | null>(null);
+  const [isSaving, startSaving] = useTransition();
+  const saveResult = saved?.key === valuesKey ? saved.result : null;
+
+  function save() {
+    startSaving(async () => {
+      const result = await saveSplit(values);
+      setSaved({ key: valuesKey, result });
+    });
+  }
 
   function reset() {
     setBill("");
@@ -172,13 +182,47 @@ export default function Home() {
             </div>
           </dl>
 
-          <button
-            type="button"
-            onClick={reset}
-            className="mt-8 h-11 rounded-lg bg-white/10 text-sm font-medium hover:bg-white/20 md:mt-auto"
-          >
-            Reset
-          </button>
+          <div className="mt-8 space-y-3 md:mt-auto md:pt-8">
+            {/* Save this split to the history (needs a login). */}
+            <button
+              type="button"
+              onClick={save}
+              disabled={isSaving || billAmount === 0}
+              className="h-11 w-full rounded-lg bg-white text-sm font-semibold text-emerald-900 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSaving ? "Saving…" : "Save to history"}
+            </button>
+
+            {saveResult && (
+              <p className="text-center text-sm text-emerald-100" role="status">
+                {saveResult.ok ? (
+                  <>
+                    Saved.{" "}
+                    <Link href="/history" className="font-medium underline">
+                      View history
+                    </Link>
+                  </>
+                ) : saveResult.needsLogin ? (
+                  <>
+                    <Link href="/login" className="font-medium underline">
+                      Log in
+                    </Link>{" "}
+                    to save your splits.
+                  </>
+                ) : (
+                  saveResult.error
+                )}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={reset}
+              className="h-11 w-full rounded-lg bg-white/10 text-sm font-medium hover:bg-white/20"
+            >
+              Reset
+            </button>
+          </div>
         </section>
       </div>
     </div>

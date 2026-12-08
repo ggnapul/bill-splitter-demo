@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import ThemeToggle from "@/components/ThemeToggle";
+import Header from "@/components/Header";
 
 // Runs before the page is drawn, so a dark page never flashes white.
 // It uses the saved choice, or else the computer's setting.
@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Bill Splitter",
-  description: "Split a bill, tax, and tip evenly between friends.",
+  description: "Split a bill, tax, and tip evenly, and save each split.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -39,10 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: themeScript }}
         />
       </head>
-      <body className="relative min-h-full flex flex-col">
-        <div className="absolute right-4 top-4">
-          <ThemeToggle />
-        </div>
+      <body className="min-h-full flex flex-col">
+        <Header />
 
         <main className="flex-1">{children}</main>
 
